@@ -1522,6 +1522,26 @@ run_events:
 #   recovery_timeout_sec: 60
 
 # ============================================================================
+# LLM I/O Trace Configuration (dev tool)
+# =====================================================================# Prints model request/response details to the log for debugging. Disabled by
+# default. Toggle via config.yaml or the DEERFLOW_LLM_IO_TRACE_ENABLED env var
+# (true / false). The env var only overrides `enabled`; per-section flags stay
+# in yaml.
+#
+# WARNING: enabling this writes full user messages, tool arguments (which may
+# include file contents, credentials, tokens, and PII), and complete model
+# responses to the log. Do NOT enable in production environments with
+# persistent log collection, log shipping, or shared log access. Keep on
+# local dev / ephemeral runs only.
+
+# llm_io_trace:
+#   enabled: false              # Master switch. When false the middleware is not mounted at all.
+#   print_system_prompt: false  # Print the system prompt.
+#   print_messages: true        # Print the conversation messages sent to the model.
+#   print_tools: false          # Print tool definitions / schemas.
+#   print_response: true        # Print the model response.
+#   max_messages: 0            # When > 0, only the last N messages are printed (tail). 0 = print all.
+=======
 # SSO / OIDC Authentication (optional)
 # ============================================================================
 # Enable SSO login via any OIDC-compatible provider (Keycloak, Google, Azure AD, Okta, etc.).
