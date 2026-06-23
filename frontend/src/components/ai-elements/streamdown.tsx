@@ -4,7 +4,10 @@ import { Component, useMemo, type ComponentProps, type ReactNode } from "react";
 import { Streamdown } from "streamdown";
 
 import { installClipboardFallback } from "@/core/clipboard";
-import { capMarkdownNesting } from "@/core/streamdown/preprocess";
+import {
+  capMarkdownNesting,
+  normalizeStreamdownMathMarkdown,
+} from "@/core/streamdown/preprocess";
 
 export type ClipboardSafeStreamdownProps = ComponentProps<typeof Streamdown>;
 
@@ -56,6 +59,7 @@ class StreamdownFallbackBoundary extends Component<
 
 export function ClipboardSafeStreamdown({
   children,
+  parseIncompleteMarkdown,
   ...props
 }: ClipboardSafeStreamdownProps) {
   // Fast path for the dominant pathological inputs (deep ">" chains and deeply
@@ -63,14 +67,20 @@ export function ClipboardSafeStreamdown({
   // boundary below rarely has to absorb a stack overflow — and never has to
   // face the heap exhaustion the same lists cause on larger stacks, which it
   // cannot catch.
-  const safeChildren = useMemo(
-    () =>
-      typeof children === "string" ? capMarkdownNesting(children) : children,
-    [children],
-  );
+  const safeChildren = useMemo(() => {
+    if (typeof children !== "string") {
+      return children;
+    }
+    return normalizeStreamdownMathMarkdown(capMarkdownNesting(children));
+  }, [children]);
   return (
     <StreamdownFallbackBoundary raw={children}>
-      <Streamdown {...props}>{safeChildren}</Streamdown>
+      <Streamdown
+        parseIncompleteMarkdown={parseIncompleteMarkdown ?? false}
+        {...props}
+      >
+        {safeChildren}
+      </Streamdown>
     </StreamdownFallbackBoundary>
   );
 }
